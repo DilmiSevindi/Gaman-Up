@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F9F5F6"
-    tools:context=".SignInActivity">
+    tools:context=".activity.SplashScreenActivity">
 
     <ImageView
         android:layout_width="246dp"
@@ -14,8 +14,18 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="100dp"
         android:scaleType="centerCrop"
-        tools:srcCompat="@drawable/gamanuplogo" />
+        android:src="@drawable/gamanuplogo" />
 
+    <ProgressBar
+        android:id="@+id/splashProgressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="255dp"
+        android:layout_height="50dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="280dp"
+        android:indeterminate="true"
+        android:max="100"
+        android:visibility="visible" />
 
     <LinearLayout
         android:id="@+id/splash_background_image"
