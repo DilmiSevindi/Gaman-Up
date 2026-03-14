@@ -48,4 +48,12 @@
         <item name="colorSurfaceContainerHigh">@color/md_theme_surfaceContainerHigh</item>
         <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHighest</item>
     </style>
+
+    <style name="Theme.GamanUp.FullScreen" parent="Theme.GamanUp.">
+        <item name="android:windowFullscreen">true</item>
+    </style>
+    <style name="Theme.GamanUp." parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#1B392B</item>
+        <item name="fontFamily">@font/montserrat</item>
+    </style>
 </resources>
