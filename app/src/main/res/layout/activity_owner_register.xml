@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".activity.OwnerRegisterActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:background="@color/md_theme_tertiary"
+        >
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Create New Bus Owner Account"
+            android:textSize="24dp"
+            android:textStyle="bold"
+            android:textColor="@color/md_theme_background"
+            />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp"
+        >
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Name"
+            android:textStyle="bold"
+            android:textColor="@color/md_theme_secondary"
+            android:textSize="20sp"
+            />
+
+        <EditText
+            android:id="@+id/owner_name"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:inputType="text"
+            android:hint="Jhone Smith"
+            android:background="@drawable/reg_input_border"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Email"
+            android:textStyle="bold"
+            android:textColor="@color/md_theme_secondary"
+            android:textSize="20sp"
+            />
+
+        <EditText
+            android:id="@+id/owner_email"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:inputType="textEmailAddress"
+            android:hint="user@example.com"
+            android:background="@drawable/reg_input_border"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Password"
+            android:textColor="@color/md_theme_secondary"
+            android:textStyle="bold"
+            android:textSize="20sp"
+            />
+
+        <EditText
+            android:id="@+id/owner_password"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:inputType="textPassword"
+            android:hint=".........."
+            android:drawableEnd="@drawable/visibilityicon"
+            android:background="@drawable/reg_input_border"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+
+            />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="password must contain at least 8 characters"
+            android:textSize="16sp"
+            android:layout_gravity="end"
+            />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:text="Mobile"
+            android:textColor="@color/md_theme_secondary"
+            android:textStyle="bold"
+            android:textSize="20sp"
+            />
+
+        <EditText
+            android:id="@+id/owner_mobile"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:inputType="text"
+            android:hint="+94 71 460 6713"
+            android:background="@drawable/reg_input_border"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+
+            />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/owner_register_btn"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="40dp"
+            android:textSize="20sp"
+            android:text="Register"
+            android:backgroundTint="@color/md_theme_tertiary"
+            />
+
+        <TextView
+            android:id="@+id/owner_back_to_logging"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Already have account? SignIn"
+            android:layout_marginTop="10dp"
+            android:textSize="16sp"
+            android:layout_gravity="center"
+            android:textColor="#A29D9D"
+            />
+
+    </LinearLayout>
+
+
+</LinearLayout>
