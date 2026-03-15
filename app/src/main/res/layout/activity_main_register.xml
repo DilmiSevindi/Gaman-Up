@@ -60,22 +60,24 @@
                 app:singleSelection="true"
                 app:selectionRequired="true"
                 android:background="@drawable/toggle_background"
-                app:checkedButton="@id/btnSignUp">
+                app:checkedButton="@id/btn_passenger">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSignUp"
+                    android:id="@+id/btn_passenger"
                     android:layout_width="173dp"
                     android:layout_height="50dp"
                     android:fontFamily="@font/montserrat"
+                    android:backgroundTint="@color/md_theme_primary"
                     android:text="PASSENGER" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSignIn"
+                    android:id="@+id/btn_bus_owner"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="130dp"
                     android:layout_height="wrap_content"
+                    android:backgroundTint="@color/ic_launcher_background"
                     android:text="Bus Owner"
-                    app:cornerRadius="50dp" />
+                     />
 
             </com.google.android.material.button.MaterialButtonToggleGroup>
         </LinearLayout>
