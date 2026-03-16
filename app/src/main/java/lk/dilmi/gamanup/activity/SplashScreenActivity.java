@@ -6,6 +6,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -16,9 +17,18 @@ import android.widget.ProgressBar;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.bumptech.glide.Glide;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import lk.dilmi.gamanup.R;
+import lk.dilmi.gamanup.model.User;
 
 public class SplashScreenActivity extends AppCompatActivity {
+
+    private FirebaseFirestore firebaseFirestore;
+    private FirebaseAuth firebaseAuth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,11 +64,44 @@ public class SplashScreenActivity extends AppCompatActivity {
 
         }, 1000);
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            Intent intent = new Intent(SplashScreenActivity.this, MainActivity.class);
-            startActivity(intent);
-            finish();
+//            Intent intent = new Intent(SplashScreenActivity.this, PassengerHomeActivity.class);
+//            startActivity(intent);
+//            finish();
+            checkUserRole();
         }, 5000);
 
 
+    }
+
+    private void checkUserRole() {
+        firebaseAuth = FirebaseAuth.getInstance();
+        firebaseFirestore = FirebaseFirestore.getInstance();
+
+        FirebaseUser currentUser = firebaseAuth.getCurrentUser();
+
+        if(currentUser != null){
+            firebaseFirestore.collection("users").document(currentUser.getUid()).get()
+                    .addOnSuccessListener(ds -> {
+
+                        if (ds.exists()) {
+                            String role = ds.getString("role");
+
+                            if(role.equals("passenger")){
+                                Intent intent = new Intent(SplashScreenActivity.this, PassengerHomeActivity.class);
+                                startActivity(intent);
+                                finish();
+                            } else if (role.equals("bus_owner")) {
+                                Intent intent = new Intent(SplashScreenActivity.this, BusOwnerHomeActivity.class);
+                                startActivity(intent);
+                                finish();
+                            }
+                        } else {
+                            Log.e("Firestore", "Document does not exist");
+                        }
+
+                    }).addOnFailureListener(e -> {
+                        Log.e("Firestore", "Error: " + e.getMessage());
+                    });
+        }
     }
 }

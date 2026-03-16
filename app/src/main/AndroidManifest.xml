@@ -17,7 +17,7 @@
             android:name=".activity.HumanVerificationActivity"
             android:exported="false" />
         <activity
-            android:name=".activity.BusOwnerActivity"
+            android:name=".activity.BusOwnerHomeActivity"
             android:exported="false" />
         <activity
             android:name=".activity.PassengerHomeActivity"

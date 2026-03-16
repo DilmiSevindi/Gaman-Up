@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:id="@+id/passenger_side_nav_group_main"
+        android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/passenger_side_nav_home"
+            android:icon="@drawable/side_nav_home_icon"
+            android:title="Home"
+            android:checkable="true"
+                />
+
+        <item
+            android:id="@+id/passenger_side_nav_buses"
+            android:icon="@drawable/side_nav_bus_icon"
+            android:title="Buses"
+            android:visible="false"
+            android:checkable="true"/>
+
+        <item
+            android:id="@+id/passenger_side_nav_booking"
+            android:icon="@drawable/side_nav_booking_icon"
+            android:visible="false"
+            android:title="Bookings"
+            android:checkable="true"/>
+
+        <item
+            android:id="@+id/passenger_side_nav_route"
+            android:icon="@drawable/side_nav_location_icon"
+            android:visible="false"
+            android:title="Saved Routes"
+            android:checkable="true"/>
+
+        <item
+            android:id="@+id/passenger_side_nav_profile"
+            android:icon="@drawable/side_nav_profile_icon"
+            android:visible="false"
+            android:title="Profile"
+            android:checkable="true"/>
+
+
+    </group>
+
+    <group android:id="@+id/side_nav_group_auth">
+        <item
+            android:id="@+id/passenger_side_nav_login"
+            android:icon="@drawable/side_nav_login_icon"
+            android:title="Log In"
+            android:checkable="true"/>
+
+        <item
+            android:id="@+id/passenger_side_nav_logout"
+            android:icon="@drawable/side_nav_logout_icon"
+            android:visible="false"
+            android:title="Log Out"
+            android:checkable="true"/>
+    </group>
+</menu>

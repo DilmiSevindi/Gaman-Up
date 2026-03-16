@@ -143,7 +143,7 @@ public class PassengerRegisterActivity extends AppCompatActivity {
                             public void onSuccess(Void unused) {
 //                                Toast.makeText(getApplicationContext(), "Passenger Saved", Toast.LENGTH_SHORT).show();
 
-                                Intent intent = new Intent(PassengerRegisterActivity.this, MainActivity.class);
+                                Intent intent = new Intent(PassengerRegisterActivity.this, HumanVerificationActivity.class);
                                 startActivity(intent);
 
                                 //screen transition animation

@@ -8,12 +8,8 @@ import android.view.animation.AnimationUtils;
 import android.view.animation.LayoutAnimationController;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnSuccessListener;
@@ -26,7 +22,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import lk.dilmi.gamanup.R;
 import lk.dilmi.gamanup.databinding.ActivityMainBinding;
-import lk.dilmi.gamanup.model.User;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -147,6 +142,8 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(MainActivity.this, "Logged in", Toast.LENGTH_SHORT).show();
                     FirebaseUser user = firebaseAuth.getCurrentUser();
                     checkUserRole(user.getUid());
+                }else{
+                    Toast.makeText(MainActivity.this, "Invalid email or password", Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -162,10 +159,10 @@ public class MainActivity extends AppCompatActivity {
                             String role = ds.getString("role");
 
                             if(role.equals("passenger")){
-                                Intent intent = new Intent(MainActivity.this, HumanVerificationActivity.class);
+                                Intent intent = new Intent(MainActivity.this, PassengerHomeActivity.class);
                                 startActivity(intent);
                             } else if (role.equals("bus_owner")) {
-                                Intent intent = new Intent(MainActivity.this, BusOwnerActivity.class);
+                                Intent intent = new Intent(MainActivity.this, BusOwnerHomeActivity.class);
                                 startActivity(intent);
                             }
 
