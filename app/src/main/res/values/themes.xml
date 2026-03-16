@@ -56,4 +56,9 @@
         <item name="colorPrimary">#1B392B</item>
         <item name="fontFamily">@font/montserrat</item>
     </style>
+
+    <style name="CircleImage">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>

@@ -52,4 +52,6 @@ dependencies {
     //Import lambok
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
+    //Import Glide for image loading
+    implementation libs.glide
 }

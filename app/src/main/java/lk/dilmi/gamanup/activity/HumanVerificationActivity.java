@@ -75,7 +75,7 @@ public class HumanVerificationActivity extends AppCompatActivity implements Sens
 
                 Toast.makeText(this, "Sensor is covered", Toast.LENGTH_SHORT).show();
 
-                Intent intent = new Intent(HumanVerificationActivity.this,PassengerHomeActivity.class);
+                Intent intent = new Intent(HumanVerificationActivity.this,MainActivity.class);
                 startActivity(intent);
 
                 overridePendingTransition(R.anim.animationnewscreen,R.anim.animeoldscreen );
