@@ -14,6 +14,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GamanUp">
         <activity
+            android:name=".activity.HumanVerificationActivity"
+            android:exported="false" />
+        <activity
             android:name=".activity.BusOwnerActivity"
             android:exported="false" />
         <activity

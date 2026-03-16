@@ -162,7 +162,7 @@ public class MainActivity extends AppCompatActivity {
                             String role = ds.getString("role");
 
                             if(role.equals("passenger")){
-                                Intent intent = new Intent(MainActivity.this, PassengerHomeActivity.class);
+                                Intent intent = new Intent(MainActivity.this, HumanVerificationActivity.class);
                                 startActivity(intent);
                             } else if (role.equals("bus_owner")) {
                                 Intent intent = new Intent(MainActivity.this, BusOwnerActivity.class);
