@@ -162,7 +162,7 @@ public class MainActivity extends AppCompatActivity {
                                 Intent intent = new Intent(MainActivity.this, PassengerHomeActivity.class);
                                 startActivity(intent);
                             } else if (role.equals("bus_owner")) {
-                                Intent intent = new Intent(MainActivity.this, BusOwnerHomeActivity.class);
+                                Intent intent = new Intent(MainActivity.this, BusOwnerDashboardActivity.class);
                                 startActivity(intent);
                             }
 
