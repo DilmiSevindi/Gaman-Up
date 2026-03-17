@@ -17,13 +17,11 @@ import android.widget.ProgressBar;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import lk.dilmi.gamanup.R;
-import lk.dilmi.gamanup.model.User;
 
 public class SplashScreenActivity extends AppCompatActivity {
 
@@ -91,7 +89,7 @@ public class SplashScreenActivity extends AppCompatActivity {
                                 startActivity(intent);
                                 finish();
                             } else if (role.equals("bus_owner")) {
-                                Intent intent = new Intent(SplashScreenActivity.this, BusOwnerHomeActivity.class);
+                                Intent intent = new Intent(SplashScreenActivity.this, BusOwnerDashboardActivity.class);
                                 startActivity(intent);
                                 finish();
                             }

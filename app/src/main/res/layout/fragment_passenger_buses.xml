@@ -5,11 +5,10 @@
     android:layout_height="match_parent"
     tools:context=".fragment.PassengerBusesFragment">
 
-    <!-- TODO: Update blank fragment layout -->
-    <TextView
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/passenger_category_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
-        android:text="Bus Categoried" />
+        android:padding="8dp"/>
 
 </FrameLayout>
