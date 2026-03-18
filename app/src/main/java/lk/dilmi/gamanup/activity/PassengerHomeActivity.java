@@ -1,6 +1,7 @@
 package lk.dilmi.gamanup.activity;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
@@ -23,11 +24,13 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.bumptech.glide.Glide;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.storage.FirebaseStorage;
 
 import lk.dilmi.gamanup.R;
 import lk.dilmi.gamanup.databinding.ActivityPassengerHomeBinding;
@@ -48,6 +51,7 @@ public class PassengerHomeActivity extends AppCompatActivity implements Navigati
     private NavigationView navigationView;
     private FirebaseAuth firebaseAuth;
     private FirebaseFirestore firebaseFirestore;
+    private FirebaseStorage storage;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,6 +98,7 @@ public class PassengerHomeActivity extends AppCompatActivity implements Navigati
 
         firebaseAuth = FirebaseAuth.getInstance();
         firebaseFirestore = FirebaseFirestore.getInstance();
+        storage = FirebaseStorage.getInstance();
 
 
         //check and load user details
@@ -107,10 +112,13 @@ public class PassengerHomeActivity extends AppCompatActivity implements Navigati
                             sideNavHeaderBinding.headerUserName.setText(user.getName());
                             sideNavHeaderBinding.headerUserEmail.setText(user.getEmail());
 
-                            Glide.with(PassengerHomeActivity.this)
-                                    .load(user.getProfileImage())
-                                    .circleCrop()
-                                    .into(sideNavHeaderBinding.headerProfilePic);
+                            storage.getReference("/"+user.getProfileImage())
+                                    .getDownloadUrl().addOnSuccessListener(uri -> {
+                                       Glide.with(PassengerHomeActivity.this)
+                                               .load(uri)
+                                               .circleCrop()
+                                               .into(sideNavHeaderBinding.headerProfilePic);
+                                    });
                         } else {
                             Log.e("Firestore", "Document does not exist");
                         }
