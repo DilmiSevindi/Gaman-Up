@@ -100,6 +100,9 @@ public class SplashScreenActivity extends AppCompatActivity {
                     }).addOnFailureListener(e -> {
                         Log.e("Firestore", "Error: " + e.getMessage());
                     });
+        }else {
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
         }
     }
 }
