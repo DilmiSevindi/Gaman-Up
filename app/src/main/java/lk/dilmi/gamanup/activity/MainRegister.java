@@ -12,7 +12,8 @@ import androidx.core.view.WindowInsetsCompat;
 import lk.dilmi.gamanup.R;
 import lk.dilmi.gamanup.databinding.ActivityMainRegisterBinding;
 
-public class MainRegister extends AppCompatActivity {
+public class
+MainRegister extends AppCompatActivity {
 
 
     private ActivityMainRegisterBinding binding;
@@ -40,6 +41,7 @@ public class MainRegister extends AppCompatActivity {
             public void onClick(View view) {
                 Intent intent = new Intent(MainRegister.this,OwnerRegisterActivity.class);
                 startActivity(intent);
+                finish();
 
                 //screen transition animation
                 overridePendingTransition(R.anim.animationnewscreen,R.anim.animeoldscreen );

@@ -20,6 +20,7 @@ import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import cn.pedant.SweetAlert.SweetAlertDialog;
 import lk.dilmi.gamanup.R;
 import lk.dilmi.gamanup.databinding.ActivityOwnerRegisterBinding;
 import lk.dilmi.gamanup.model.User;
@@ -136,15 +137,27 @@ public class OwnerRegisterActivity extends AppCompatActivity {
                         .addOnSuccessListener(new OnSuccessListener<Void>() {
                             @Override
                             public void onSuccess(Void unused) {
-                                Toast.makeText(getApplicationContext(), "Bus Owner Saved", Toast.LENGTH_SHORT).show();
+                                new SweetAlertDialog(OwnerRegisterActivity.this, SweetAlertDialog.SUCCESS_TYPE)
+                                        .setTitleText("Successfully Registered as a Bus Owner")
+                                        .setContentText("Now you can log in as Owner")
+                                        .setConfirmText("OK")
+                                        .setConfirmClickListener(new SweetAlertDialog.OnSweetClickListener() {
+                                            @Override
+                                            public void onClick(SweetAlertDialog sDialog) {
+                                                sDialog.dismissWithAnimation();
 
-                                Intent intent = new Intent(OwnerRegisterActivity.this, MainActivity.class);
-                                startActivity(intent);
+                                                Intent intent = new Intent(OwnerRegisterActivity.this, MainActivity.class);
+                                                startActivity(intent);
 
-                                //screen transition animation
-                                overridePendingTransition(R.anim.animationnewscreen,R.anim.animeoldscreen );
+                                                //screen transition animation
+                                                overridePendingTransition(R.anim.animationnewscreen,R.anim.animeoldscreen );
 
-                                finish();
+                                                finish();
+                                            }
+                                        })
+                                        .show();
+
+
 
                             }
                         }).addOnFailureListener(new OnFailureListener() {
