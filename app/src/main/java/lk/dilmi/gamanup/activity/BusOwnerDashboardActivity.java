@@ -23,6 +23,7 @@ import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.storage.FirebaseStorage;
 
 import lk.dilmi.gamanup.R;
 import lk.dilmi.gamanup.databinding.ActivityBusOwnerDashboardBinding;
@@ -49,6 +50,8 @@ public class BusOwnerDashboardActivity extends AppCompatActivity implements Navi
     private NavigationView navigationView;
     private FirebaseAuth firebaseAuth;
     private FirebaseFirestore firebaseFirestore;
+    private FirebaseStorage storage;
+    private com.google.firebase.firestore.ListenerRegistration navHeaderListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,31 +97,41 @@ public class BusOwnerDashboardActivity extends AppCompatActivity implements Navi
 
         firebaseAuth = FirebaseAuth.getInstance();
         firebaseFirestore = FirebaseFirestore.getInstance();
-
+        storage = FirebaseStorage.getInstance();
 
         //check and load user details
         FirebaseUser currentUser = firebaseAuth.getCurrentUser();
         if (currentUser != null) {
-            firebaseFirestore.collection("users").document(currentUser.getUid()).get()
-                    .addOnSuccessListener(ds -> {
+            navHeaderListener = firebaseFirestore.collection("users").document(currentUser.getUid())
+                    .addSnapshotListener((ds, e) ->{
+                        if (e != null) {
+                            Log.e("Firestore", "Listen failed.", e);
+                            return;
+                        }
 
-                        if (ds.exists()) {
+                        if (ds!= null && ds.exists()) {
                             User user = ds.toObject(User.class);
                             sideNavHeaderBinding.headerUserName.setText(user.getName());
                             sideNavHeaderBinding.headerUserEmail.setText(user.getEmail());
 
-                            Glide.with(BusOwnerDashboardActivity.this)
-                                    .load(user.getProfileImage())
-                                    .circleCrop()
-                                    .into(sideNavHeaderBinding.headerProfilePic);
-                        } else {
+                            // Update Profile Picture
+                            if (user.getProfileImage() != null && !user.getProfileImage().isEmpty()) {
+                                storage.getReference("/" + user.getProfileImage())
+                                        .getDownloadUrl().addOnSuccessListener(uri -> {
+                                            // Use Glide to refresh the image instantly
+                                            Glide.with(BusOwnerDashboardActivity.this)
+                                                    .load(uri)
+                                                    .circleCrop()
+                                                    .into(sideNavHeaderBinding.headerProfilePic);
+                                        }).addOnFailureListener(err -> {
+                                            Log.e("Storage", "Image load failed: " + err.getMessage());
+                                        });
+                            }
+                        }else {
                             Log.e("Firestore", "Document does not exist");
                         }
 
-                    }).addOnFailureListener(e -> {
-                        Log.e("Firestore", "Error: " + e.getMessage());
                     });
-
             //Hide side nav login menu item
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_login).setVisible(false);
 

@@ -1,66 +1,171 @@
 package lk.dilmi.gamanup.fragment;
 
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
+import com.bumptech.glide.Glide;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
+
+import java.util.UUID;
+
+import cn.pedant.SweetAlert.SweetAlertDialog;
 import lk.dilmi.gamanup.R;
+import lk.dilmi.gamanup.databinding.FragmentBusOwnerProfileBinding;
+import lk.dilmi.gamanup.model.User;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link BusOwnerProfileFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
+
 public class BusOwnerProfileFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
+    private FragmentBusOwnerProfileBinding binding;
+    private String busOwnerMobile;
+    private Uri profileImageUri;
+    private FirebaseAuth firebaseAuth;
+    private FirebaseFirestore firebaseFirestore;
+    private FirebaseStorage storage;
+    private ActivityResultLauncher<Intent> imagePickLauncher;
 
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public BusOwnerProfileFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment BusOwnerProfileFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static BusOwnerProfileFragment newInstance(String param1, String param2) {
-        BusOwnerProfileFragment fragment = new BusOwnerProfileFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        binding = FragmentBusOwnerProfileBinding.inflate(inflater,container,false);
+        return binding.getRoot();
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
+
+        imagePickLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                        profileImageUri = result.getData().getData(); // Save the URI
+                        binding.busOwnerProfile.setImageURI(profileImageUri); // Show preview
+                    }
+                }
+        );
+
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_bus_owner_profile, container, false);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        firebaseAuth = FirebaseAuth.getInstance();
+        firebaseFirestore = FirebaseFirestore.getInstance();
+        storage = FirebaseStorage.getInstance();
+
+        FirebaseUser currentUser = firebaseAuth.getCurrentUser();
+        if(currentUser != null){
+            firebaseFirestore.collection("users").document(currentUser.getUid()).get()
+                    .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
+                        @Override
+                        public void onSuccess(DocumentSnapshot ds) {
+                            if(ds.exists()){
+                                User user = ds.toObject(User.class);
+
+                                binding.busOwnerName.setText(user.getName());
+                                binding.busOwnerEmail.setText(user.getEmail());
+                                binding.busOwnerMobile.setText(user.getMobile());
+
+                                storage.getReference("/"+user.getProfileImage())
+                                        .getDownloadUrl().addOnSuccessListener(new OnSuccessListener<Uri>() {
+                                            @Override
+                                            public void onSuccess(Uri uri) {
+                                                Glide.with(BusOwnerProfileFragment.this)
+                                                        .load(uri)
+                                                        .circleCrop()
+                                                        .into(binding.busOwnerProfile);
+                                            }
+                                        });
+                            }
+                        }
+                    });
+        }
+
+        binding.busOwnerEditButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(Intent.ACTION_PICK);
+                intent.setType("image/*");
+                imagePickLauncher.launch(intent);
+            }
+        });
+
+        binding.busOwnerProfileUpdateBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                updateBusOwnerProfile();
+            }
+        });
+    }
+
+    private void updateBusOwnerProfile() {
+        busOwnerMobile = binding.busOwnerMobile.getText().toString().trim();
+        String phonePattern = "^07[0-9]{8}$";
+
+        if (profileImageUri == null) {
+            new SweetAlertDialog(requireContext(), SweetAlertDialog.ERROR_TYPE)
+                    .setTitleText("Oops...")
+                    .setContentText("Please upload a picture!")
+                    .show();
+            return;
+        }else if(busOwnerMobile.isEmpty()){
+            binding.busOwnerMobile.setError("Your mobile is empty");
+            return;
+        } else if (!busOwnerMobile.matches(phonePattern)) {
+            binding.busOwnerMobile.setError("Invalid Mobile number");
+            return;
+        }else {
+            firebaseAuth = FirebaseAuth.getInstance();
+            firebaseFirestore = FirebaseFirestore.getInstance();
+            storage = FirebaseStorage.getInstance();
+
+            FirebaseUser currentUser = firebaseAuth.getCurrentUser();
+            if(currentUser != null){
+                // Start Uploading
+                String imageId = "profile_images/" + UUID.randomUUID().toString();
+                StorageReference reference = storage.getReference().child(imageId);
+
+                reference.putFile(profileImageUri)
+                        .addOnSuccessListener(taskSnapshot -> {
+                            // Update Firestore with the NEW image path/ID
+                            firebaseFirestore.collection("users")
+                                    .document(currentUser.getUid())
+                                    .update("mobile", busOwnerMobile, "profileImage", imageId)
+                                    .addOnSuccessListener(aVoid -> {
+                                        new SweetAlertDialog(requireContext())
+                                                .setTitleText("Success")
+                                                .setContentText("Your Profile is Updated.")
+                                                .show();
+                                    });
+                        })
+                        .addOnFailureListener(e -> {
+                            Log.e("UploadError", e.getMessage());
+                        });
+
+            }
+
+        }
     }
 }
