@@ -52,6 +52,7 @@ public class PassengerHomeActivity extends AppCompatActivity implements Navigati
     private FirebaseAuth firebaseAuth;
     private FirebaseFirestore firebaseFirestore;
     private FirebaseStorage storage;
+    private com.google.firebase.firestore.ListenerRegistration navHeaderListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -104,27 +105,35 @@ public class PassengerHomeActivity extends AppCompatActivity implements Navigati
         //check and load user details
         FirebaseUser currentUser = firebaseAuth.getCurrentUser();
         if (currentUser != null) {
-            firebaseFirestore.collection("users").document(currentUser.getUid()).get()
-                    .addOnSuccessListener(ds -> {
+            navHeaderListener = firebaseFirestore.collection("users").document(currentUser.getUid())
+                    .addSnapshotListener((ds, e) ->{
+                        if (e != null) {
+                            Log.e("Firestore", "Listen failed.", e);
+                            return;
+                        }
 
-                        if (ds.exists()) {
+                        if (ds!= null && ds.exists()) {
                             User user = ds.toObject(User.class);
                             sideNavHeaderBinding.headerUserName.setText(user.getName());
                             sideNavHeaderBinding.headerUserEmail.setText(user.getEmail());
 
-                            storage.getReference("/"+user.getProfileImage())
-                                    .getDownloadUrl().addOnSuccessListener(uri -> {
-                                       Glide.with(PassengerHomeActivity.this)
-                                               .load(uri)
-                                               .circleCrop()
-                                               .into(sideNavHeaderBinding.headerProfilePic);
-                                    });
-                        } else {
+                            // Update Profile Picture
+                            if (user.getProfileImage() != null && !user.getProfileImage().isEmpty()) {
+                                storage.getReference("/" + user.getProfileImage())
+                                        .getDownloadUrl().addOnSuccessListener(uri -> {
+                                            // Use Glide to refresh the image instantly
+                                            Glide.with(PassengerHomeActivity.this)
+                                                    .load(uri)
+                                                    .circleCrop()
+                                                    .into(sideNavHeaderBinding.headerProfilePic);
+                                        }).addOnFailureListener(err -> {
+                                            Log.e("Storage", "Image load failed: " + err.getMessage());
+                                        });
+                            }
+                        }else {
                             Log.e("Firestore", "Document does not exist");
                         }
 
-                    }).addOnFailureListener(e -> {
-                        Log.e("Firestore", "Error: " + e.getMessage());
                     });
 
             //Hide side nav login menu item
