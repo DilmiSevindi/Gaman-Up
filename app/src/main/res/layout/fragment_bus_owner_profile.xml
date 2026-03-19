@@ -39,13 +39,13 @@
             android:layout_marginTop="20dp">
 
             <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/profile"
+                android:id="@+id/bus_owner_profile"
                 android:layout_width="150dp"
                 android:layout_height="150dp"
-                android:layout_marginTop="16dp"
+                android:background="@drawable/profile_circle_shape"
                 android:padding="2dp"
                 android:scaleType="centerCrop"
-                android:background="@drawable/profile_circle_shape"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -53,13 +53,13 @@
                 tools:srcCompat="@tools:sample/avatars" />
 
             <FrameLayout
-                android:id="@+id/edit_button"
+                android:id="@+id/bus_owner_edit_button"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/profile_edit_background"
                 android:elevation="3dp"
-                app:layout_constraintBottom_toBottomOf="@+id/profile"
-                app:layout_constraintEnd_toEndOf="@+id/profile"
+                app:layout_constraintBottom_toBottomOf="@+id/bus_owner_profile"
+                app:layout_constraintEnd_toEndOf="@+id/bus_owner_profile"
                 android:layout_marginBottom="8dp"
                 android:layout_marginEnd="8dp">
 
@@ -76,6 +76,7 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <TextView
+            android:id="@+id/bus_owner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -97,9 +98,11 @@
             app:startIconTint="#666666">
 
             <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/bus_owner_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Passenger Name"
+                android:enabled="false"
                 android:paddingVertical="12dp"
                 android:background="@android:color/transparent"
                 android:textColor="#333333"
@@ -121,9 +124,11 @@
             app:startIconTint="#666666">
 
             <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/bus_owner_email"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Email Address"
+                android:enabled="false"
                 android:paddingVertical="12dp"
                 android:background="@android:color/transparent"
                 android:textColor="#333333"
@@ -145,6 +150,7 @@
             app:startIconTint="#666666">
 
             <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/bus_owner_mobile"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Mobile Number"
@@ -156,6 +162,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <Button
+            android:id="@+id/bus_owner_profile_update_btn"
             android:layout_width="match_parent"
             android:layout_height="60dp"
             android:layout_marginTop="20dp"
