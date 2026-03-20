@@ -170,7 +170,10 @@ public class PassengerProfileFragment extends Fragment {
                                     .document(currentUser.getUid())
                                     .update("mobile", passengerMobile, "profileImage", imageId)
                                     .addOnSuccessListener(aVoid -> {
-                                        Toast.makeText(getContext(), "Profile Updated!", Toast.LENGTH_SHORT).show();
+                                        new SweetAlertDialog(requireContext())
+                                                .setTitleText("Success")
+                                                .setContentText("Your Profile is Updated.")
+                                                .show();
                                     });
                         })
                         .addOnFailureListener(e -> {

@@ -14,6 +14,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.ViewCompat;
@@ -70,6 +71,7 @@ public class PassengerHomeActivity extends AppCompatActivity implements Navigati
 
         setSupportActionBar(passengerToolBar);
 
+
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this,
                 passengerDrawerLayout,
                 passengerToolBar,
@@ -78,6 +80,10 @@ public class PassengerHomeActivity extends AppCompatActivity implements Navigati
         passengerDrawerLayout.addDrawerListener(toggle);
 
         toggle.syncState();
+
+        toggle.getDrawerArrowDrawable().setColor(
+                ContextCompat.getColor(this, R.color.ic_launcher_background)
+        );
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

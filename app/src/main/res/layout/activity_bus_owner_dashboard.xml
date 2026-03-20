@@ -16,6 +16,8 @@
             android:id="@+id/bus_owner_toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@color/md_theme_primary"
+            app:titleTextColor="@color/ic_launcher_background"
             android:padding="10dp"
             app:navigationIcon="@drawable/side_nav_menu">
 
