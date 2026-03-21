@@ -335,6 +335,7 @@
                         />
 
                     <EditText
+                        android:id="@+id/conductor_name"
                         android:layout_width="match_parent"
                         android:layout_marginTop="10dp"
                         android:layout_height="50dp"
@@ -351,6 +352,7 @@
                         />
 
                     <EditText
+                        android:id="@+id/contact_nic"
                         android:layout_width="match_parent"
                         android:layout_marginTop="10dp"
                         android:layout_height="50dp"
@@ -367,6 +369,7 @@
                         />
 
                     <EditText
+                        android:id="@+id/conductor_mobile"
                         android:layout_width="match_parent"
                         android:layout_marginTop="10dp"
                         android:layout_height="50dp"
