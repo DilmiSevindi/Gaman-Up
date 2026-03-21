@@ -31,4 +31,6 @@ public class Bus {
     private String conductorName;
     private String conductorNic;
     private String conductorMobile;
+
+    private String status;
 }
