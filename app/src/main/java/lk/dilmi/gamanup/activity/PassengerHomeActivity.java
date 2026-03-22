@@ -90,6 +90,8 @@ public class PassengerHomeActivity extends AppCompatActivity implements Navigati
             public void handleOnBackPressed() {
                 if (passengerDrawerLayout.isDrawerOpen(GravityCompat.START)) {
                     passengerDrawerLayout.closeDrawer(GravityCompat.START);
+                }else if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
+                    getSupportFragmentManager().popBackStack();
                 } else {
                     finish();
                 }
