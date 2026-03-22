@@ -107,7 +107,19 @@ public class BusListingFragment extends Fragment {
                         }
 
                         // 3. Update UI
-                        adapter = new BusListingAdapter(combinedList);
+                        adapter = new BusListingAdapter(combinedList,busWithTrips -> {
+                            Bundle bundle = new Bundle();
+                            Bus bus = busWithTrips.getBus();
+                            bundle.putString("busNumber",bus.getBusNumber());
+
+                            BusDetailsFragment fragment = new BusDetailsFragment();
+                            fragment.setArguments(bundle);
+
+                            getParentFragmentManager().beginTransaction()
+                                    .replace(R.id.passenger_fragment_container,fragment)
+                                    .addToBackStack(null)
+                                    .commit();
+                        });
                         binding.listingRecycler.setAdapter(adapter);
                     });
                 });

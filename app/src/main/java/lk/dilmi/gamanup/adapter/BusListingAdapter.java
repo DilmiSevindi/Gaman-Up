@@ -22,9 +22,11 @@ import lk.dilmi.gamanup.model.Trip;
 public class BusListingAdapter extends RecyclerView.Adapter<BusListingAdapter.ViewHolder>{
     private List<BusWithTrips> busWithTripsList;
 
+    private OnBusItemClickListener listener;
 
-    public BusListingAdapter(List<BusWithTrips> busWithTripsList){
+    public BusListingAdapter(List<BusWithTrips> busWithTripsList,OnBusItemClickListener listener){
         this.busWithTripsList = busWithTripsList;
+        this.listener =listener;
 
     }
 
@@ -61,6 +63,16 @@ public class BusListingAdapter extends RecyclerView.Adapter<BusListingAdapter.Vi
         double price = trip.getPrice();
         holder.busTicketPrice.setText(String.format("Rs. %.2f", price));
 
+        holder.itemView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(listener!=null){
+                    listener.onBusItemClick(item);
+                }
+            }
+        });
+
+
     }
 
     @Override
@@ -90,4 +102,9 @@ public class BusListingAdapter extends RecyclerView.Adapter<BusListingAdapter.Vi
 
         }
     }
+
+    public interface OnBusItemClickListener{
+        void onBusItemClick(BusWithTrips busWithTrips);
+    }
+
 }
