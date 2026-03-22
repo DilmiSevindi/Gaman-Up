@@ -169,7 +169,6 @@ public class BusOwnerTripScheduleFragment extends Fragment {
                 .setHour(12)
                 .setMinute(0)
                 .setTitleText("Select " + (isDeparture ? "Departure" : "Arrival") + " Time")
-                .setTheme(com.google.android.material.R.style.ThemeOverlay_Material3_MaterialTimePicker)
                 .build();
 
         picker.show(getParentFragmentManager(), "TIME_PICKER");
