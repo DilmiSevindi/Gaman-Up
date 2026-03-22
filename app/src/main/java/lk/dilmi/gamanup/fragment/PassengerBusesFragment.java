@@ -58,7 +58,7 @@ public class PassengerBusesFragment extends Fragment {
                         adapter = new PassengerBusesAdapter(categories,busCategory -> {
 
                             Bundle bundle = new Bundle();
-                            bundle.putString("categoryId", busCategory.getCategoryId());
+                            bundle.putString("categoryName", busCategory.getName());
 
                             BusListingFragment fragment = new BusListingFragment();
                             fragment.setArguments(bundle);
