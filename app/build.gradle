@@ -55,6 +55,9 @@ dependencies {
     annotationProcessor(libs.lombok)
     //Import Glide for image loading
     implementation libs.glide
+    //third-party library by Tomy Buonomo
+    implementation("com.tbuonomo:dotsindicator:5.1.0")
     //Sweet Alert
     implementation 'com.github.f0ris.sweetalert:library:1.6.2'
+
 }
