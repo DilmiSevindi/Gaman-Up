@@ -1,5 +1,6 @@
 package lk.dilmi.gamanup.fragment;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -11,10 +12,12 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
@@ -28,19 +31,23 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import cn.pedant.SweetAlert.SweetAlertDialog;
 import lk.dilmi.gamanup.R;
+import lk.dilmi.gamanup.activity.MainActivity;
 import lk.dilmi.gamanup.adapter.BusDetailsAdapter;
 import lk.dilmi.gamanup.adapter.BusListingAdapter;
 import lk.dilmi.gamanup.adapter.RelatedRouteAdapter;
 import lk.dilmi.gamanup.databinding.FragmentBusDetailsBinding;
 import lk.dilmi.gamanup.model.Bus;
 import lk.dilmi.gamanup.model.BusWithTrips;
+import lk.dilmi.gamanup.model.CartItem;
 import lk.dilmi.gamanup.model.Trip;
 
 public class BusDetailsFragment extends Fragment {
 
     private FragmentBusDetailsBinding binding;
     private String busNumber;
+    private String tripId;
     private BusWithTrips busWithTrips;
     private int quantity = 1;
     private int avbQuantity;
@@ -50,7 +57,9 @@ public class BusDetailsFragment extends Fragment {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
             busNumber = getArguments().getString("busNumber");
-            Log.d("My_DEBUG", "Category searched: " + busNumber);
+            Log.d("My_DEBUG", "Bus Numer: " + busNumber);
+            tripId = getArguments().getString("tripId");
+            Log.d("My_DEBUG", "Trip Id: " + tripId);
         }
     }
 
@@ -143,6 +152,50 @@ public class BusDetailsFragment extends Fragment {
 
                 relatedRoutes();
 
+                binding.btnSave.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        FirebaseAuth firebaseAuth = FirebaseAuth.getInstance();
+
+                        if(firebaseAuth.getCurrentUser() == null){
+                            Intent intent = new Intent(getActivity(), MainActivity.class);
+                            startActivity(intent);
+                        }else{
+                            String uid = firebaseAuth.getCurrentUser().getUid();
+
+                            CartItem cartItem = CartItem.builder()
+                                    .busNumber(busWithTrips.getBus().getBusNumber())
+                                    .busName(busWithTrips.getBus().getBusName())
+                                    .busImageUrl(busWithTrips.getBus().getBusImageUrls().get(0))
+                                    .from(busWithTrips.getTrips().getFrom())
+                                    .to(busWithTrips.getTrips().getTo())
+                                    .departureTime(busWithTrips.getTrips().getDepartureTime())
+                                    .arrivalTime(busWithTrips.getTrips().getArrivalTime())
+                                    .pricePerSeat(busWithTrips.getTrips().getPrice())
+                                    .quantity(quantity)
+                                    .maxAvailableSeats(avbQuantity)
+                                    .build();
+
+                            FirebaseFirestore db = FirebaseFirestore.getInstance();
+                            db.collection("users").document(uid)
+                                    .collection("cart")
+                                    .document(tripId) // Prevents duplicates for the same route
+                                    .set(cartItem)
+                                    .addOnSuccessListener(unused -> {
+                                        new SweetAlertDialog(requireContext())
+                                                .setTitleText("Success")
+                                                .setContentText("Route Saved Successfully.")
+                                                .show();
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        Log.e("CART_ERROR", "Failed to add to cart", e);
+                                    });
+
+
+                        }
+                    }
+                });
+
 
     }
 
@@ -178,17 +231,17 @@ public class BusDetailsFragment extends Fragment {
                         List<BusWithTrips> combinedList = new ArrayList<>();
 
                         for (int i = 0; i < allTripResults.size(); i++) {
-                            if (combinedList.size() >= 3) break; // Stop at 4 items total
-
                             QuerySnapshot tripSnap = (QuerySnapshot) allTripResults.get(i);
-                            List<Trip> trips = tripSnap.toObjects(Trip.class);
+                            Bus currentBus = busList.get(i);
 
-                            if (trips != null && !trips.isEmpty()) {
-                                for (Trip singleTrip : trips) {
-                                    if (combinedList.size() < 3) {
-                                        combinedList.add(new BusWithTrips(busList.get(i), singleTrip));
-                                    }
-                                }
+                            for (QueryDocumentSnapshot doc : tripSnap) {
+                                if (combinedList.size() >= 3) break;
+
+                                Trip singleTrip = doc.toObject(Trip.class);
+                                // MANUALLY SET THE ID HERE
+                                singleTrip.setDocumentId(doc.getId());
+
+                                combinedList.add(new BusWithTrips(currentBus, singleTrip));
                             }
                         }
 
@@ -197,7 +250,7 @@ public class BusDetailsFragment extends Fragment {
                             Bundle bundle = new Bundle();
 //                            Bus bus = busWithTrips.getBus();
                             bundle.putString("busNumber",busWithTrips1.getBus().getBusNumber());
-
+                            bundle.putString("tripId",busWithTrips1.getTrips().getDocumentId());
                             BusDetailsFragment busDetailsFragment = new BusDetailsFragment();
                             busDetailsFragment.setArguments(bundle);
 
