@@ -90,27 +90,28 @@ public class BusListingFragment extends Fragment {
 
                         for (int i = 0; i < allTripResults.size(); i++) {
                             QuerySnapshot tripSnap = (QuerySnapshot) allTripResults.get(i);
+                            Bus currentBus = busList.get(i);
 
-                            // 1. Convert the snapshot to a list of Trip objects
-                            List<Trip> trips = tripSnap.toObjects(Trip.class);
+                            // Iterate through each document in the snapshot
+                            for (QueryDocumentSnapshot doc : tripSnap) {
+                                Trip singleTrip = doc.toObject(Trip.class);
 
-                            // 2. FILTER: Only add to the list if there is at least one trip
-                            if (trips != null && !trips.isEmpty()) {
+                                // If you didn't use @DocumentId in the model, do this:
+                                singleTrip.setDocumentId(doc.getId());
 
-                                for (Trip singleTrip : trips) {
-                                    combinedList.add(new BusWithTrips(busList.get(i), singleTrip));
-                                }
-
-                                Log.d("MY DEBUG", "Added Bus: " + busList.get(i).getBusNumber() +
-                                        " with " + trips.size() + " routes.");
+                                combinedList.add(new BusWithTrips(currentBus, singleTrip));
                             }
                         }
 
                         // 3. Update UI
                         adapter = new BusListingAdapter(combinedList,busWithTrips -> {
                             Bundle bundle = new Bundle();
-                            Bus bus = busWithTrips.getBus();
-                            bundle.putString("busNumber",bus.getBusNumber());
+
+                            String bNum = busWithTrips.getBus().getBusNumber();
+                            String tId = busWithTrips.getTrips().getDocumentId();
+
+                            bundle.putString("busNumber",bNum);
+                            bundle.putString("tripId", tId);
 
                             BusDetailsFragment fragment = new BusDetailsFragment();
                             fragment.setArguments(bundle);

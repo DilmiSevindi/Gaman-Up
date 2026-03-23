@@ -1,5 +1,7 @@
 package lk.dilmi.gamanup.model;
 
+import com.google.firebase.firestore.DocumentId;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,7 +12,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Trip {
-    private String tripId;
+    @DocumentId
+    private String documentId;
+
     private String busNumber;
     private String busOwnerId;
 

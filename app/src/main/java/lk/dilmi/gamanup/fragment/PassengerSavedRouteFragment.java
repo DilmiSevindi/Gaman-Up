@@ -2,65 +2,172 @@ package lk.dilmi.gamanup.fragment;
 
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QuerySnapshot;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import cn.pedant.SweetAlert.SweetAlertDialog;
 import lk.dilmi.gamanup.R;
+import lk.dilmi.gamanup.adapter.SavedRouteAdapter;
+import lk.dilmi.gamanup.databinding.FragmentPassengerSavedRouteBinding;
+import lk.dilmi.gamanup.model.Bus;
+import lk.dilmi.gamanup.model.CartItem;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link PassengerSavedRouteFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
+
 public class PassengerSavedRouteFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public PassengerSavedRouteFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment PassengerSavedRouteFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static PassengerSavedRouteFragment newInstance(String param1, String param2) {
-        PassengerSavedRouteFragment fragment = new PassengerSavedRouteFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
+    private FragmentPassengerSavedRouteBinding binding;
+    private List<CartItem> cartItems;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
+
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_passenger_saved_route, container, false);
+        binding = FragmentPassengerSavedRouteBinding.inflate(inflater,container,false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        FirebaseAuth firebaseAuth = FirebaseAuth.getInstance();
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        String uid = firebaseAuth.getCurrentUser().getUid();
+
+        db.collection("users").document(uid).collection("cart")
+                .get()
+                .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
+                    @Override
+                    public void onSuccess(QuerySnapshot qds) {
+                        if(!qds.isEmpty()){
+                            cartItems = new ArrayList<>();
+
+                            for(DocumentSnapshot ds : qds.getDocuments()){
+                                CartItem cartItem = ds.toObject(CartItem.class);
+                                if(cartItem != null){
+                                    cartItems.add(cartItem);
+                                }
+                            }
+
+                            LinearLayoutManager layoutManager = new LinearLayoutManager(getContext());
+                            binding.savedRouteItem.setLayoutManager(layoutManager);
+
+                            SavedRouteAdapter adapter = new SavedRouteAdapter(cartItems);
+
+                            adapter.setOnQuantityChangeListener(cartItem -> {
+                                String documentId = cartItem.getDocumentId();
+                                db.collection("users").document(uid)
+                                        .collection("cart").document(documentId)
+                                        .update("quantity",cartItem.getQuantity())
+                                        .addOnSuccessListener(new OnSuccessListener<Void>() {
+                                            @Override
+                                            public void onSuccess(Void unused) {
+                                                new SweetAlertDialog(requireContext())
+                                                        .setTitleText("Success")
+                                                        .setContentText("Your Quantity is Updated.")
+                                                        .show();
+                                            }
+                                        });
+                                updateTotal();
+                            });
+
+                            adapter.setOnRemoveListener(position -> {
+                                String documentId = cartItems.get(position).getDocumentId();
+                                db.collection("users").document(uid)
+                                        .collection("cart").document(documentId).delete().addOnSuccessListener(unused -> {
+                                            cartItems.remove(position);
+                                            adapter.notifyItemRemoved(position);
+                                            adapter.notifyItemRangeChanged(position,cartItems.size());
+                                            updateTotal();
+                                            new SweetAlertDialog(requireContext())
+                                                    .setTitleText("Success")
+                                                    .setContentText("Route has been deleted")
+                                                    .show();
+                                        });
+                            });
+
+                            binding.savedRouteItem.setAdapter(adapter);
+                            updateTotal();
+                        }
+                    }
+                });
+
+
+
+    }
+
+    private void updateTotal(){
+        if(cartItems == null || cartItems.isEmpty()){
+            binding.routeTextTotal.setText(String.format(Locale.US, "LKR %,.2f",0.00));
+            return;
+        }
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        List<String> busNumber = new ArrayList<>();
+
+
+        cartItems.forEach(cartItem -> {
+            busNumber.add(cartItem.getBusNumber());
+        });
+
+        db.collection("buses")
+                .whereIn("busNumber", busNumber)
+                .get()
+                .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
+                    @Override
+                    public void onSuccess(QuerySnapshot qds) {
+
+                        Map<String, Bus> bustMap = new HashMap<>();
+
+                        qds.getDocuments().forEach(ds -> {
+                            Bus bus = ds.toObject(Bus.class);
+                            if(bus !=null){
+                                bustMap.put(bus.getBusNumber(),bus);
+                            }
+                        });
+
+
+                        double total = 0;
+
+                        for(CartItem cartItem : cartItems ){
+                            Bus bus = bustMap.get(cartItem.getBusNumber());
+
+                            if(bus != null){
+                                total += cartItem.getPricePerSeat()* cartItem.getQuantity();
+                            }
+                        }
+
+                        binding.routeTextTotal.setText(String.format(Locale.US, "LKR %,.2f", total));
+
+                    }
+                });
+
     }
 }
