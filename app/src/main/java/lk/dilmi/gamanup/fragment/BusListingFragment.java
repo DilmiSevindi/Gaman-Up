@@ -108,7 +108,7 @@ public class BusListingFragment extends Fragment {
                             Bundle bundle = new Bundle();
 
                             String bNum = busWithTrips.getBus().getBusNumber();
-                            String tId = busWithTrips.getTrips().getDocumentId();
+                            String tId = busWithTrips.getTrips().getTripId();
 
                             bundle.putString("busNumber",bNum);
                             bundle.putString("tripId", tId);

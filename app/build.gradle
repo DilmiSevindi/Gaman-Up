@@ -59,5 +59,8 @@ dependencies {
     implementation("com.tbuonomo:dotsindicator:5.1.0")
     //Sweet Alert
     implementation 'com.github.f0ris.sweetalert:library:1.6.2'
+    //payhere
+    implementation 'com.github.PayHereDevs:payhere-android-sdk:v3.0.18'
+    implementation 'com.google.code.gson:gson:2.8.0'
 
 }
