@@ -17,6 +17,7 @@ public class Trip {
 
     private String busNumber;
     private String busOwnerId;
+    private String tripId;
 
     private String from;
     private String to;

@@ -1,8 +1,11 @@
 package lk.dilmi.gamanup.fragment;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -17,6 +20,7 @@ import android.widget.Toast;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
@@ -41,7 +45,14 @@ import lk.dilmi.gamanup.databinding.FragmentBusDetailsBinding;
 import lk.dilmi.gamanup.model.Bus;
 import lk.dilmi.gamanup.model.BusWithTrips;
 import lk.dilmi.gamanup.model.CartItem;
+import lk.dilmi.gamanup.model.Order;
 import lk.dilmi.gamanup.model.Trip;
+import lk.dilmi.gamanup.model.User;
+import lk.payhere.androidsdk.PHConstants;
+import lk.payhere.androidsdk.PHMainActivity;
+import lk.payhere.androidsdk.PHResponse;
+import lk.payhere.androidsdk.model.InitRequest;
+import lk.payhere.androidsdk.model.StatusResponse;
 
 public class BusDetailsFragment extends Fragment {
 
@@ -51,6 +62,10 @@ public class BusDetailsFragment extends Fragment {
     private BusWithTrips busWithTrips;
     private int quantity = 1;
     private int avbQuantity;
+    private boolean paymentActive;
+    private double price;
+
+    private double total;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -90,14 +105,17 @@ public class BusDetailsFragment extends Fragment {
                                     .build();
 
                             db.collection("trips")
-                                    .whereEqualTo("busNumber",busNumber)
+                                    .whereEqualTo("tripId",tripId)
                                     .get()
                                     .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
                                         @Override
                                         public void onSuccess(QuerySnapshot qds) {
                                             if(!qds.isEmpty()){
+
                                                 Trip trip = qds.getDocuments().get(0).toObject(Trip.class);
                                                 busWithTrips.setTrips(trip);
+
+                                                Log.d("TRIP FOUND", "onSuccess: "+busWithTrips.getTrips().getBusNumber());
 
                                                 BusDetailsAdapter adapter = new BusDetailsAdapter(busWithTrips.getBus().getBusImageUrls());
                                                 binding.busImageSlider.setAdapter(adapter);
@@ -118,7 +136,7 @@ public class BusDetailsFragment extends Fragment {
                                                 avbQuantity = busWithTrips.getBus().getTotalSeats();
                                                 binding.availableSeats.setText(String.valueOf(avbQuantity));
 
-                                                double price = busWithTrips.getTrips().getPrice();
+                                                price = busWithTrips.getTrips().getPrice();
                                                 binding.price.setText(String.format("LKR %.2f", price));
 
 
@@ -149,8 +167,9 @@ public class BusDetailsFragment extends Fragment {
                         }
                     }
                 });
-
+                
                 relatedRoutes();
+
 
                 binding.btnSave.setOnClickListener(new View.OnClickListener() {
                     @Override
@@ -196,8 +215,140 @@ public class BusDetailsFragment extends Fragment {
                     }
                 });
 
+                paymentActive = true;
+                binding.btnBook.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        if(paymentActive){
+                            InitRequest req = new InitRequest();
+                            req.setSandBox(true);
+
+                            req.setMerchantId("1222350");
+                            req.setMerchantSecret("MzI1MjcxOTM0MTE5MzY2NDQyMTExMTU4NjM5ODIxMTE1NTY0ODE4NQ==");
+                            req.setCurrency("LKR");
+                            req.setAmount(price*quantity);
+                            req.setOrderId("ESOID-001");
+
+                            req.getCustomer().setFirstName("Nimsara");
+                            req.getCustomer().setLastName("Gimhan");
+                            req.getCustomer().setEmail("nima@gmail.com");
+                            req.getCustomer().setPhone("+94771234567");
+                            req.getCustomer().getAddress().setAddress("No.1, Galle Road");
+                            req.getCustomer().getAddress().setCity("Colombo");
+                            req.getCustomer().getAddress().setCountry("Sri Lanka");
+
+                            req.setNotifyUrl("https://gamanup.requestcatcher.com");
+                            req.setItemsDescription("good quality item");
+
+                            Intent intent = new Intent(getActivity(), PHMainActivity.class);
+                            intent.putExtra(PHConstants.INTENT_EXTRA_DATA, req);
+
+                            payhereLauncher.launch(intent);
+                        }
+                    }
+                });
+
 
     }
+
+    private final ActivityResultLauncher<Intent> payhereLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if(result.getResultCode() == Activity.RESULT_OK && result.getData() != null){
+                    Intent data  = result.getData();
+                    if(data.hasExtra(PHConstants.INTENT_EXTRA_RESULT)){
+                        PHResponse<StatusResponse> response = (PHResponse<StatusResponse>)data.getSerializableExtra(PHConstants.INTENT_EXTRA_RESULT);
+
+                        if(response != null && response.isSuccess()){
+                            StatusResponse statusResponse = response.getData();
+                            //Save order to firestore
+                            saveOrder(statusResponse);
+
+                            Log.i("PAYHERE","Payment Success!");
+                        }else{
+                            Log.e("PAYHERE",response.getData().getMessage() );
+                        }
+                    }
+                }else if (result.getResultCode() == Activity.RESULT_CANCELED){
+                    Log.e("PAYHERE","Payment Cancelled!");
+                }
+            });
+
+    private void saveOrder(StatusResponse statusResponse) {
+        FirebaseAuth firebaseAuth = FirebaseAuth.getInstance();
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        if(firebaseAuth.getCurrentUser()!=null){
+            String uid = firebaseAuth.getCurrentUser().getUid();
+
+            db.collection("trips")
+                    .whereEqualTo("tripId",tripId)
+                    .get()
+                    .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
+                        @Override
+                        public void onSuccess(QuerySnapshot qds) {
+                            if(!qds.isEmpty()){
+                                Trip trip = qds.getDocuments().get(0).toObject(Trip.class);
+
+                                Order order = new Order();
+                                order.setOrderId(String.valueOf(System.currentTimeMillis()));
+                                order.setUserId(uid);
+                                order.setTotalAmount(trip.getPrice());
+                                order.setStatus("PAID");
+                                order.setOrderDate(Timestamp.now().toDate().getTime());
+
+                                db.collection("users")
+                                        .whereEqualTo("uid",uid)
+                                        .get()
+                                        .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
+                                            @Override
+                                            public void onSuccess(QuerySnapshot qs) {
+                                                User user = qs.getDocuments().get(0).toObject(User.class);
+                                                Order.Details details = Order.Details.builder()
+                                                        .firstName(user.getName())
+                                                        .email(user.getEmail())
+                                                        .contact(user.getEmail())
+                                                        .depatureLocation(trip.getFrom())
+                                                        .build();
+
+                                                order.setDetails(details);
+
+                                                List<Order.OrderItem> orderItems = new ArrayList<>();
+
+
+                                                Order.OrderItem orderItem = Order.OrderItem.builder()
+                                                        .busNumber(trip.getBusNumber())
+                                                        .departureTime(trip.getDepartureTime())
+                                                        .ArrivalTime(trip.getArrivalTime())
+                                                        .to(trip.getTo())
+                                                        .From(trip.getFrom())
+                                                        .unitPrice(price)
+                                                        .quantity(quantity).build();
+
+                                                orderItems.add(orderItem);
+
+                                                //Add orderitem to order object
+                                                order.setOrderItems(orderItems);
+
+                                                db.collection("orders").document().set(order).addOnSuccessListener(new OnSuccessListener<Void>() {
+                                                    @Override
+                                                    public void onSuccess(Void unused) {
+                                                        Toast.makeText(getContext(), "Order Saved!", Toast.LENGTH_SHORT).show();
+                                                    }
+                                                });
+
+                                                getParentFragmentManager().beginTransaction()
+                                                        .replace(R.id.passenger_fragment_container, new PassengerHomeFragment())
+                                                        .commit();
+                                            }
+                                        });
+
+                            }
+                        }
+                    });
+
+        }
+    }
+
 
     private void relatedRoutes() {
         LinearLayoutManager layoutManager =

@@ -58,67 +58,78 @@ public class PassengerSavedRouteFragment extends Fragment {
         FirebaseAuth firebaseAuth = FirebaseAuth.getInstance();
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-        String uid = firebaseAuth.getCurrentUser().getUid();
+        if (firebaseAuth.getCurrentUser() != null) {
+            String uid = firebaseAuth.getCurrentUser().getUid();
 
-        db.collection("users").document(uid).collection("cart")
-                .get()
-                .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
-                    @Override
-                    public void onSuccess(QuerySnapshot qds) {
-                        if(!qds.isEmpty()){
-                            cartItems = new ArrayList<>();
+            db.collection("users").document(uid).collection("cart")
+                    .get()
+                    .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
+                        @Override
+                        public void onSuccess(QuerySnapshot qds) {
+                            if(!qds.isEmpty()){
+                                cartItems = new ArrayList<>();
 
-                            for(DocumentSnapshot ds : qds.getDocuments()){
-                                CartItem cartItem = ds.toObject(CartItem.class);
-                                if(cartItem != null){
-                                    cartItems.add(cartItem);
+                                for(DocumentSnapshot ds : qds.getDocuments()){
+                                    CartItem cartItem = ds.toObject(CartItem.class);
+                                    if(cartItem != null){
+                                        cartItems.add(cartItem);
+                                    }
                                 }
-                            }
 
-                            LinearLayoutManager layoutManager = new LinearLayoutManager(getContext());
-                            binding.savedRouteItem.setLayoutManager(layoutManager);
+                                LinearLayoutManager layoutManager = new LinearLayoutManager(getContext());
+                                binding.savedRouteItem.setLayoutManager(layoutManager);
 
-                            SavedRouteAdapter adapter = new SavedRouteAdapter(cartItems);
+                                SavedRouteAdapter adapter = new SavedRouteAdapter(cartItems);
 
-                            adapter.setOnQuantityChangeListener(cartItem -> {
-                                String documentId = cartItem.getDocumentId();
-                                db.collection("users").document(uid)
-                                        .collection("cart").document(documentId)
-                                        .update("quantity",cartItem.getQuantity())
-                                        .addOnSuccessListener(new OnSuccessListener<Void>() {
-                                            @Override
-                                            public void onSuccess(Void unused) {
+                                adapter.setOnQuantityChangeListener(cartItem -> {
+                                    String documentId = cartItem.getDocumentId();
+                                    db.collection("users").document(uid)
+                                            .collection("cart").document(documentId)
+                                            .update("quantity",cartItem.getQuantity())
+                                            .addOnSuccessListener(new OnSuccessListener<Void>() {
+                                                @Override
+                                                public void onSuccess(Void unused) {
+                                                    new SweetAlertDialog(requireContext())
+                                                            .setTitleText("Success")
+                                                            .setContentText("Your Quantity is Updated.")
+                                                            .show();
+                                                }
+                                            });
+                                    updateTotal();
+                                });
+
+                                adapter.setOnRemoveListener(position -> {
+                                    String documentId = cartItems.get(position).getDocumentId();
+                                    db.collection("users").document(uid)
+                                            .collection("cart").document(documentId).delete().addOnSuccessListener(unused -> {
+                                                cartItems.remove(position);
+                                                adapter.notifyItemRemoved(position);
+                                                adapter.notifyItemRangeChanged(position,cartItems.size());
+                                                updateTotal();
                                                 new SweetAlertDialog(requireContext())
                                                         .setTitleText("Success")
-                                                        .setContentText("Your Quantity is Updated.")
+                                                        .setContentText("Route has been deleted")
                                                         .show();
-                                            }
-                                        });
+                                            });
+                                });
+
+                                binding.savedRouteItem.setAdapter(adapter);
                                 updateTotal();
-                            });
-
-                            adapter.setOnRemoveListener(position -> {
-                                String documentId = cartItems.get(position).getDocumentId();
-                                db.collection("users").document(uid)
-                                        .collection("cart").document(documentId).delete().addOnSuccessListener(unused -> {
-                                            cartItems.remove(position);
-                                            adapter.notifyItemRemoved(position);
-                                            adapter.notifyItemRangeChanged(position,cartItems.size());
-                                            updateTotal();
-                                            new SweetAlertDialog(requireContext())
-                                                    .setTitleText("Success")
-                                                    .setContentText("Route has been deleted")
-                                                    .show();
-                                        });
-                            });
-
-                            binding.savedRouteItem.setAdapter(adapter);
-                            updateTotal();
+                            }
                         }
-                    }
-                });
+                    });
+        }
 
-
+        binding.routeBookingBtnProceed.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                CheckoutFragment checkoutFragment = new CheckoutFragment();
+                getParentFragmentManager().beginTransaction()
+                        .replace(R.id.passenger_fragment_container,checkoutFragment)
+                        .addToBackStack(null)
+                        .commit();
+            }
+        });
 
     }
 
