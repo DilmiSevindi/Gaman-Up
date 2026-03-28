@@ -7,7 +7,7 @@
             android:id="@+id/bus_owner_side_nav_dashboard"
             android:icon="@drawable/side_nav_home_icon"
             android:title="Dashboard"
-            android:checkable="true"
+            android:checkable="false"
             />
 
         <item
@@ -24,12 +24,6 @@
             android:title="Trip Scheduling"
             android:checkable="true"/>
 
-        <item
-            android:id="@+id/bus_owner_side_nav_booking"
-            android:icon="@drawable/side_nav_location_icon"
-            android:visible="false"
-            android:title="Booking"
-            android:checkable="true"/>
         <item
             android:id="@+id/bus_owner_side_nav_profile"
             android:icon="@drawable/side_nav_location_icon"
