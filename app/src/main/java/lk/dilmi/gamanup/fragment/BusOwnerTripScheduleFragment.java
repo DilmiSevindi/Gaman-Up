@@ -19,6 +19,8 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.UUID;
+
 import cn.pedant.SweetAlert.SweetAlertDialog;
 import lk.dilmi.gamanup.R;
 import lk.dilmi.gamanup.databinding.FragmentBusOwnerTripScheduleBinding;
@@ -77,6 +79,8 @@ public class BusOwnerTripScheduleFragment extends Fragment {
         String busArrivalTime = binding.tripArrival.getText().toString().trim();
         String busTicketPrice = binding.tripPrice.getText().toString().trim();
 
+        String randomId = UUID.randomUUID().toString();
+
         if(busNumber.isEmpty()){
             binding.tripBusNumber.setError("Bus number is required");
             binding.tripBusNumber.requestFocus();
@@ -98,7 +102,7 @@ public class BusOwnerTripScheduleFragment extends Fragment {
                                 .setTitleText("Oops...")
                                 .setContentText("Invalid bus number please check it again")
                                 .show();
-
+                        return;
                     }
 
                 });
@@ -138,6 +142,7 @@ public class BusOwnerTripScheduleFragment extends Fragment {
         }
 
         Trip newTrip = new Trip();
+        newTrip.setTripId(randomId);
         newTrip.setBusNumber(busNumber);
         newTrip.setBusOwnerId(currentUser.getUid());
         newTrip.setFrom(busFrom);

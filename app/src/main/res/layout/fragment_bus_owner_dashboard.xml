@@ -16,7 +16,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp"
+            android:padding="3dp"
             android:background="@color/ic_launcher_background">
 
             <LinearLayout
@@ -86,7 +86,7 @@
                             android:id="@+id/tvTotalRevenue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="LKR 20,000"
+                            android:text="LKR 0.00"
                             android:textAppearance="?attr/textAppearanceTitleLarge"
                             android:textStyle="bold"
                             android:textColor="?attr/colorPrimary" />
@@ -128,7 +128,7 @@
                             android:id="@+id/tvTotalBuses"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="24"
+                            android:text="0"
                             android:textAppearance="?attr/textAppearanceTitleLarge"
                             android:textStyle="bold"
                             android:textColor="?attr/colorSecondary" />
@@ -146,7 +146,7 @@
                 android:textStyle="bold" />
 
             <include
-                android:id="@+id/bus_details_top_sell_section"
+                android:id="@+id/bus_owner_my_buses_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 layout="@layout/owner_bus_list"

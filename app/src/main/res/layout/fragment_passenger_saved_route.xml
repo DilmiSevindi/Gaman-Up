@@ -50,7 +50,7 @@
                     android:id="@+id/route_text_total"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="LKR 2,500"
+                    android:text="LKR 0.00"
                     android:textAppearance="?attr/textAppearanceHeadlineSmall"
                     android:textStyle="bold"
                     android:textColor="?attr/colorPrimary" />

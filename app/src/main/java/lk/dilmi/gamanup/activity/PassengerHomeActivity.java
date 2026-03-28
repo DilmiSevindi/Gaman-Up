@@ -113,6 +113,8 @@ public class PassengerHomeActivity extends AppCompatActivity implements Navigati
         //check and load user details
         FirebaseUser currentUser = firebaseAuth.getCurrentUser();
         if (currentUser != null) {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("all");
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("passengers");
             navHeaderListener = firebaseFirestore.collection("users").document(currentUser.getUid())
                     .addSnapshotListener((ds, e) ->{
                         if (e != null) {

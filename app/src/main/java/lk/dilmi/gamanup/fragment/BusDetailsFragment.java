@@ -22,6 +22,7 @@ import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
@@ -154,6 +155,7 @@ public class BusDetailsFragment extends Fragment {
                         if (quantity > 1){
                             quantity--;
                             binding.seats.setText(String.valueOf(quantity));
+                            total = (quantity*price);
                         }
                     }
                 });
@@ -164,6 +166,7 @@ public class BusDetailsFragment extends Fragment {
                         if (quantity < avbQuantity ){
                             quantity++;
                             binding.seats.setText(String.valueOf(quantity));
+                            total = (quantity*price);
                         }
                     }
                 });
@@ -226,7 +229,7 @@ public class BusDetailsFragment extends Fragment {
                             req.setMerchantId("1222350");
                             req.setMerchantSecret("MzI1MjcxOTM0MTE5MzY2NDQyMTExMTU4NjM5ODIxMTE1NTY0ODE4NQ==");
                             req.setCurrency("LKR");
-                            req.setAmount(price*quantity);
+                            req.setAmount(total);
                             req.setOrderId("ESOID-001");
 
                             req.getCustomer().setFirstName("Nimsara");
@@ -321,7 +324,7 @@ public class BusDetailsFragment extends Fragment {
                                                         .ArrivalTime(trip.getArrivalTime())
                                                         .to(trip.getTo())
                                                         .From(trip.getFrom())
-                                                        .unitPrice(price)
+                                                        .unitPrice(total)
                                                         .quantity(quantity).build();
 
                                                 orderItems.add(orderItem);
@@ -332,12 +335,16 @@ public class BusDetailsFragment extends Fragment {
                                                 db.collection("orders").document().set(order).addOnSuccessListener(new OnSuccessListener<Void>() {
                                                     @Override
                                                     public void onSuccess(Void unused) {
-                                                        Toast.makeText(getContext(), "Order Saved!", Toast.LENGTH_SHORT).show();
+                                                        new SweetAlertDialog(requireContext())
+                                                                .setTitleText("Success")
+                                                                .setContentText("Booking Successfull")
+                                                                .show();
+//                                                        Toast.makeText(getContext(), "Order Saved!", Toast.LENGTH_SHORT).show();
                                                     }
                                                 });
 
                                                 getParentFragmentManager().beginTransaction()
-                                                        .replace(R.id.passenger_fragment_container, new PassengerHomeFragment())
+                                                        .replace(R.id.passenger_fragment_container, new PassengerBookingFragment())
                                                         .commit();
                                             }
                                         });
@@ -401,7 +408,8 @@ public class BusDetailsFragment extends Fragment {
                             Bundle bundle = new Bundle();
 //                            Bus bus = busWithTrips.getBus();
                             bundle.putString("busNumber",busWithTrips1.getBus().getBusNumber());
-                            bundle.putString("tripId",busWithTrips1.getTrips().getDocumentId());
+                            bundle.putString("tripId",busWithTrips1.getTrips().getTripId());
+
                             BusDetailsFragment busDetailsFragment = new BusDetailsFragment();
                             busDetailsFragment.setArguments(bundle);
 
@@ -411,7 +419,7 @@ public class BusDetailsFragment extends Fragment {
                                     .commit();
 
                         });
-                        binding.busDetailsTopSellSection.itemSectionTitle.setText("Related Routes");
+                        binding.busDetailsTopSellSection.itemSectionTitle.setText("My Buses");
                         binding.busDetailsTopSellSection.itemSectionContainer.setAdapter(adapter);
 
                     });

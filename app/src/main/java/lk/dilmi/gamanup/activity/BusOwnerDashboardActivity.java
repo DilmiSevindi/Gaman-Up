@@ -107,6 +107,10 @@ public class BusOwnerDashboardActivity extends AppCompatActivity implements Navi
         //check and load user details
         FirebaseUser currentUser = firebaseAuth.getCurrentUser();
         if (currentUser != null) {
+
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("all");
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("owners");
+
             navHeaderListener = firebaseFirestore.collection("users").document(currentUser.getUid())
                     .addSnapshotListener((ds, e) ->{
                         if (e != null) {
@@ -144,7 +148,6 @@ public class BusOwnerDashboardActivity extends AppCompatActivity implements Navi
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_dashboard).setVisible(true);
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_my_buses).setVisible(true);
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_trip).setVisible(true);
-            navigationView.getMenu().findItem(R.id.bus_owner_side_nav_booking).setVisible(true);
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_profile).setVisible(true);
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_logout).setVisible(true);
         }
@@ -171,10 +174,6 @@ public class BusOwnerDashboardActivity extends AppCompatActivity implements Navi
             loadFragment(new BusOwnerTripScheduleFragment());
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_trip).setChecked(true);
 
-        }else if (itemId == R.id.bus_owner_side_nav_booking) {
-            loadFragment(new BusOwnerBookingFragment());
-            navigationView.getMenu().findItem(R.id.bus_owner_side_nav_booking).setChecked(true);
-
         }else if (itemId == R.id.bus_owner_side_nav_profile) {
             loadFragment(new BusOwnerProfileFragment());
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_profile).setChecked(true);
@@ -186,7 +185,9 @@ public class BusOwnerDashboardActivity extends AppCompatActivity implements Navi
 
         }else if (itemId == R.id.bus_owner_side_nav_logout) {
             firebaseAuth.signOut();
-            loadFragment(new BusOwnerDashboardFragment());
+            Intent intent = new Intent(BusOwnerDashboardActivity.this,MainActivity.class);
+            startActivity(intent);
+            finish();
             navigationView.getMenu().clear();
             navigationView.inflateMenu(R.menu.bus_owner_side_nav_bar);
 

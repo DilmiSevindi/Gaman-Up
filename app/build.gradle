@@ -1,11 +1,18 @@
 plugins {
     alias(libs.plugins.android.application)
     id 'com.google.gms.google-services'
+    alias(libs.plugins.google.android.libraries.mapsplatform.secrets.gradle.plugin)
 }
 
 android {
     namespace 'lk.dilmi.gamanup'
     compileSdk 36
+
+    buildFeatures {
+        buildConfig true
+        // ...
+    }
+
 
     defaultConfig {
         applicationId "lk.dilmi.gamanup"
@@ -62,5 +69,19 @@ dependencies {
     //payhere
     implementation 'com.github.PayHereDevs:payhere-android-sdk:v3.0.18'
     implementation 'com.google.code.gson:gson:2.8.0'
+
+    // Maps SDK for Android
+    implementation libs.play.services.maps
+    implementation libs.play.services.location
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation libs.converter.gson
+    implementation(libs.okhttp)
+    implementation(libs.logging.interceptor)
+    implementation libs.android.maps.utils
+    implementation libs.google.maps.services
+    implementation(libs.slf4j.simple)
+
+    //Push Notification
+    implementation libs.firebase.messaging
 
 }

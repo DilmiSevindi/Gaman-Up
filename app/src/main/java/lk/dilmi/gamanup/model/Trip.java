@@ -30,4 +30,6 @@ public class Trip {
 
     private double price;
     private String status;
+
+    private String imageStatus;
 }
