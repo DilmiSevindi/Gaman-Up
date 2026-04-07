@@ -28,18 +28,12 @@ import com.google.firebase.storage.FirebaseStorage;
 
 import lk.dilmi.gamanup.R;
 import lk.dilmi.gamanup.databinding.ActivityBusOwnerDashboardBinding;
-import lk.dilmi.gamanup.databinding.ActivityPassengerHomeBinding;
 import lk.dilmi.gamanup.databinding.SideNavHeaderBinding;
-import lk.dilmi.gamanup.fragment.BusOwnerBookingFragment;
 import lk.dilmi.gamanup.fragment.BusOwnerDashboardFragment;
 import lk.dilmi.gamanup.fragment.BusOwnerMyBusesFragment;
 import lk.dilmi.gamanup.fragment.BusOwnerProfileFragment;
 import lk.dilmi.gamanup.fragment.BusOwnerTripScheduleFragment;
-import lk.dilmi.gamanup.fragment.PassengerBookingFragment;
-import lk.dilmi.gamanup.fragment.PassengerBusesFragment;
-import lk.dilmi.gamanup.fragment.PassengerHomeFragment;
-import lk.dilmi.gamanup.fragment.PassengerProfileFragment;
-import lk.dilmi.gamanup.fragment.PassengerSavedRouteFragment;
+import lk.dilmi.gamanup.fragment.OwnerBookingFragment;
 import lk.dilmi.gamanup.model.User;
 
 public class BusOwnerDashboardActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener{
@@ -148,6 +142,7 @@ public class BusOwnerDashboardActivity extends AppCompatActivity implements Navi
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_dashboard).setVisible(true);
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_my_buses).setVisible(true);
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_trip).setVisible(true);
+            navigationView.getMenu().findItem(R.id.bus_owner_side_nav_booking).setVisible(true);
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_profile).setVisible(true);
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_logout).setVisible(true);
         }
@@ -174,7 +169,11 @@ public class BusOwnerDashboardActivity extends AppCompatActivity implements Navi
             loadFragment(new BusOwnerTripScheduleFragment());
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_trip).setChecked(true);
 
-        }else if (itemId == R.id.bus_owner_side_nav_profile) {
+        }else if (itemId == R.id.bus_owner_side_nav_booking) {
+            loadFragment(new OwnerBookingFragment());
+            navigationView.getMenu().findItem(R.id.bus_owner_side_nav_booking).setChecked(true);
+
+        } else if (itemId == R.id.bus_owner_side_nav_profile) {
             loadFragment(new BusOwnerProfileFragment());
             navigationView.getMenu().findItem(R.id.bus_owner_side_nav_profile).setChecked(true);
 

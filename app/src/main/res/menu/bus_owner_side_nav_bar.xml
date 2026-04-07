@@ -19,14 +19,21 @@
 
         <item
             android:id="@+id/bus_owner_side_nav_trip"
-            android:icon="@drawable/side_nav_booking_icon"
+            android:icon="@drawable/side_nav_location_icon"
             android:visible="false"
             android:title="Trip Scheduling"
             android:checkable="true"/>
 
         <item
+            android:id="@+id/bus_owner_side_nav_booking"
+            android:icon="@drawable/side_nav_booking_icon"
+            android:visible="false"
+            android:title="Booking"
+            android:checkable="true"/>
+
+        <item
             android:id="@+id/bus_owner_side_nav_profile"
-            android:icon="@drawable/side_nav_location_icon"
+            android:icon="@drawable/side_nav_profile_icon"
             android:visible="false"
             android:title="Profile"
             android:checkable="true"/>
