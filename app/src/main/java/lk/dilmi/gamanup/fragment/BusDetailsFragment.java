@@ -63,6 +63,7 @@ public class BusDetailsFragment extends Fragment {
     private BusWithTrips busWithTrips;
     private int quantity = 1;
     private int avbQuantity;
+    private int newAvailableQty;
     private boolean paymentActive;
     private double price;
 
@@ -140,6 +141,8 @@ public class BusDetailsFragment extends Fragment {
                                                 price = busWithTrips.getTrips().getPrice();
                                                 binding.price.setText(String.format("LKR %.2f", price));
 
+                                                total = (quantity * price);
+
 
                                             }
 
@@ -156,6 +159,7 @@ public class BusDetailsFragment extends Fragment {
                             quantity--;
                             binding.seats.setText(String.valueOf(quantity));
                             total = (quantity*price);
+//                            binding.price.setText(String.format("LKR %.2f", total));
                         }
                     }
                 });
@@ -167,6 +171,7 @@ public class BusDetailsFragment extends Fragment {
                             quantity++;
                             binding.seats.setText(String.valueOf(quantity));
                             total = (quantity*price);
+//                            binding.price.setText(String.format("LKR %.2f", total));
                         }
                     }
                 });
