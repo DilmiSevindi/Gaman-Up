@@ -63,6 +63,7 @@ public class BusDetailsFragment extends Fragment {
     private BusWithTrips busWithTrips;
     private int quantity = 1;
     private int avbQuantity;
+    private int newAvailableQty;
     private boolean paymentActive;
     private double price;
 
@@ -140,6 +141,8 @@ public class BusDetailsFragment extends Fragment {
                                                 price = busWithTrips.getTrips().getPrice();
                                                 binding.price.setText(String.format("LKR %.2f", price));
 
+                                                total = (quantity * price);
+
 
                                             }
 
@@ -156,6 +159,7 @@ public class BusDetailsFragment extends Fragment {
                             quantity--;
                             binding.seats.setText(String.valueOf(quantity));
                             total = (quantity*price);
+//                            binding.price.setText(String.format("LKR %.2f", total));
                         }
                     }
                 });
@@ -167,6 +171,7 @@ public class BusDetailsFragment extends Fragment {
                             quantity++;
                             binding.seats.setText(String.valueOf(quantity));
                             total = (quantity*price);
+//                            binding.price.setText(String.format("LKR %.2f", total));
                         }
                     }
                 });
@@ -280,87 +285,83 @@ public class BusDetailsFragment extends Fragment {
         FirebaseAuth firebaseAuth = FirebaseAuth.getInstance();
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-        if(firebaseAuth.getCurrentUser()!=null){
-            String uid = firebaseAuth.getCurrentUser().getUid();
+        if (firebaseAuth.getCurrentUser() == null) return;
 
-            db.collection("trips")
-                    .whereEqualTo("tripId",tripId)
-                    .get()
-                    .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
-                        @Override
-                        public void onSuccess(QuerySnapshot qds) {
-                            if(!qds.isEmpty()){
-                                Trip trip = qds.getDocuments().get(0).toObject(Trip.class);
+        String uid = firebaseAuth.getCurrentUser().getUid();
+
+        db.collection("trips")
+                .whereEqualTo("tripId", tripId)
+                .get()
+                .addOnSuccessListener(qds -> {
+                    if (qds.isEmpty()) {
+                        Log.e("SAVE_ORDER", "No trip found with ID: " + tripId);
+                        return;
+                    }
+
+                    Trip trip = qds.getDocuments().get(0).toObject(Trip.class);
+
+                    // Fetch User document directly by UID
+                    db.collection("users").document(uid).get()
+                            .addOnSuccessListener(documentSnapshot -> {
+                                User user = documentSnapshot.toObject(User.class);
 
                                 Order order = new Order();
                                 order.setOrderId(String.valueOf(System.currentTimeMillis()));
                                 order.setUserId(uid);
-                                order.setTotalAmount(trip.getPrice());
+                                order.setTotalAmount(total); // Use total (quantity * price)
                                 order.setStatus("PAID");
                                 order.setOrderDate(Timestamp.now().toDate().getTime());
 
-                                db.collection("users")
-                                        .whereEqualTo("uid",uid)
-                                        .get()
-                                        .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
-                                            @Override
-                                            public void onSuccess(QuerySnapshot qs) {
-                                                User user = qs.getDocuments().get(0).toObject(User.class);
-                                                Order.Details details = Order.Details.builder()
-                                                        .firstName(user.getName())
-                                                        .email(user.getEmail())
-                                                        .contact(user.getEmail())
-                                                        .depatureLocation(trip.getFrom())
-                                                        .build();
+                                Order.Details details = Order.Details.builder()
+                                        .firstName(user != null && user.getName() != null ? user.getName() : "Customer")
+                                        .email(user != null && user.getEmail() != null ? user.getEmail() : "")
+                                        .contact(user != null && user.getMobile() != null ? user.getMobile() : "")
+                                        .depatureLocation(trip.getFrom())
+                                        .build();
 
-                                                order.setDetails(details);
+                                order.setDetails(details);
 
-                                                List<Order.OrderItem> orderItems = new ArrayList<>();
+                                List<Order.OrderItem> orderItems = new ArrayList<>();
+                                Order.OrderItem orderItem = Order.OrderItem.builder()
+                                        .busNumber(trip.getBusNumber())
+                                        .departureTime(trip.getDepartureTime())
+                                        .ArrivalTime(trip.getArrivalTime())
+                                        .to(trip.getTo())
+                                        .From(trip.getFrom())
+                                        .unitPrice(trip.getPrice()) // Per seat price
+                                        .quantity(quantity)
+                                        .build();
 
+                                orderItems.add(orderItem);
+                                order.setOrderItems(orderItems);
 
-                                                Order.OrderItem orderItem = Order.OrderItem.builder()
-                                                        .busNumber(trip.getBusNumber())
-                                                        .departureTime(trip.getDepartureTime())
-                                                        .ArrivalTime(trip.getArrivalTime())
-                                                        .to(trip.getTo())
-                                                        .From(trip.getFrom())
-                                                        .unitPrice(total)
-                                                        .quantity(quantity).build();
-
-                                                orderItems.add(orderItem);
-
-                                                //Add orderitem to order object
-                                                order.setOrderItems(orderItems);
-
-                                                db.collection("orders").document().set(order).addOnSuccessListener(new OnSuccessListener<Void>() {
-                                                    @Override
-                                                    public void onSuccess(Void unused) {
-                                                        new SweetAlertDialog(requireContext())
-                                                                .setTitleText("Success")
-                                                                .setContentText("Booking Successfull")
-                                                                .show();
-//                                                        Toast.makeText(getContext(), "Order Saved!", Toast.LENGTH_SHORT).show();
-                                                    }
-                                                });
-
-                                                getParentFragmentManager().beginTransaction()
-                                                        .replace(R.id.passenger_fragment_container, new PassengerBookingFragment())
-                                                        .commit();
+                                // Save to orders collection using auto-generated ID or orderId
+                                db.collection("orders")
+                                        .document(order.getOrderId())
+                                        .set(order)
+                                        .addOnSuccessListener(unused -> {
+                                            if (isAdded()) {
+                                                new SweetAlertDialog(requireContext(), SweetAlertDialog.SUCCESS_TYPE)
+                                                        .setTitleText("Success")
+                                                        .setContentText("Booking Successful!")
+                                                        .setConfirmClickListener(sDialog -> {
+                                                            sDialog.dismissWithAnimation();
+                                                            getParentFragmentManager().beginTransaction()
+                                                                    .replace(R.id.passenger_fragment_container, new PassengerBookingFragment())
+                                                                    .commit();
+                                                        })
+                                                        .show();
                                             }
-                                        });
-
-                            }
-                        }
-                    });
-
-        }
+                                        })
+                                        .addOnFailureListener(e -> Log.e("SAVE_ORDER", "Failed to save order", e));
+                            })
+                            .addOnFailureListener(e -> Log.e("SAVE_ORDER", "Failed to fetch user", e));
+                })
+                .addOnFailureListener(e -> Log.e("SAVE_ORDER", "Failed to fetch trip", e));
     }
 
-
     private void relatedRoutes() {
-        LinearLayoutManager layoutManager =
-                new LinearLayoutManager(getContext(),LinearLayoutManager.VERTICAL, false);
-
+        LinearLayoutManager layoutManager = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         binding.busDetailsTopSellSection.itemSectionContainer.setLayoutManager(layoutManager);
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -374,17 +375,16 @@ public class BusDetailsFragment extends Fragment {
 
                     for (QueryDocumentSnapshot doc : busSnapshots) {
                         Bus bus = doc.toObject(Bus.class);
-                        busNumber = doc.getId();
-                        Log.d("MY DEBUG", "BusId: "+busNumber);
+
+                        // FIX: Use local variable instead of overwriting global busNumber
+                        String localBusId = doc.getId();
                         busList.add(bus);
 
-                        // Prepare a request for trips belonging to THIS bus ID
                         tripTasks.add(db.collection("trips")
-                                .whereEqualTo("busNumber", busNumber)
+                                .whereEqualTo("busNumber", localBusId)
                                 .get());
                     }
 
-                    // Wait for all trip queries to finish
                     Tasks.whenAllSuccess(tripTasks).addOnSuccessListener(allTripResults -> {
                         List<BusWithTrips> combinedList = new ArrayList<>();
 
@@ -396,35 +396,34 @@ public class BusDetailsFragment extends Fragment {
                                 if (combinedList.size() >= 3) break;
 
                                 Trip singleTrip = doc.toObject(Trip.class);
-                                // MANUALLY SET THE ID HERE
                                 singleTrip.setDocumentId(doc.getId());
 
                                 combinedList.add(new BusWithTrips(currentBus, singleTrip));
                             }
                         }
 
-                        // 3. Update UI
-                        RelatedRouteAdapter adapter = new RelatedRouteAdapter(combinedList,busWithTrips1 -> {
+                        RelatedRouteAdapter adapter = new RelatedRouteAdapter(combinedList, busWithTrips1 -> {
                             Bundle bundle = new Bundle();
-//                            Bus bus = busWithTrips.getBus();
-                            bundle.putString("busNumber",busWithTrips1.getBus().getBusNumber());
-                            bundle.putString("tripId",busWithTrips1.getTrips().getTripId());
+                            bundle.putString("busNumber", busWithTrips1.getBus().getBusNumber());
+                            bundle.putString("tripId", busWithTrips1.getTrips().getTripId());
 
                             BusDetailsFragment busDetailsFragment = new BusDetailsFragment();
                             busDetailsFragment.setArguments(bundle);
 
                             getParentFragmentManager().beginTransaction()
-                                    .replace(R.id.passenger_fragment_container,busDetailsFragment)
+                                    .replace(R.id.passenger_fragment_container, busDetailsFragment)
                                     .addToBackStack(null)
                                     .commit();
-
                         });
+
                         binding.busDetailsTopSellSection.itemSectionTitle.setText("My Buses");
                         binding.busDetailsTopSellSection.itemSectionContainer.setAdapter(adapter);
-
                     });
                 });
     }
+
+
+
 
     public String calculateDuration(String departure, String arrival) {
         // This matches formats like "08:30 AM"

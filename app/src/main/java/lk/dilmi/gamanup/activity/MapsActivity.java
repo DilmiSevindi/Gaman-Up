@@ -10,6 +10,7 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
+import android.util.Log;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
@@ -22,18 +23,16 @@ import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.Polyline;
 import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.maps.DirectionsApi;
 import com.google.maps.GeoApiContext;
 import com.google.maps.android.PolyUtil;
-import com.google.maps.errors.ApiException;
 import com.google.maps.model.DirectionsResult;
 import com.google.maps.model.TravelMode;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -43,26 +42,22 @@ import lk.dilmi.gamanup.databinding.ActivityMapsBinding;
 
 public class MapsActivity extends FragmentActivity implements OnMapReadyCallback {
 
+    private static final String TAG = "MapsActivity";
     private GoogleMap mMap;
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 100;
     private LocationCallback locationCallback;
 
     private LatLng currentLocation;
-
     private FusedLocationProviderClient fusedLocationClient;
-
     private LocationRequest locationRequest;
 
     private final LatLng GAMANUP_LOCATION = new LatLng(6.0539307, 80.211478);
 
+    private boolean initialCameraPositionSet = false;
     private boolean routeDrawn = false;
 
     private final ExecutorService service = Executors.newSingleThreadExecutor();
-
-    private Marker markerPin;
-
-    private Polyline polyline;// Added to keep track of user position
-
+    private Polyline polyline;
     private ActivityMapsBinding binding;
 
     @Override
@@ -82,16 +77,23 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.map);
 
-        mapFragment.getMapAsync(this);
+        if (mapFragment != null) {
+            mapFragment.getMapAsync(this);
+        }
     }
 
     @Override
-    public void onMapReady(GoogleMap googleMap) {
+    public void onMapReady(@NonNull GoogleMap googleMap) {
         mMap = googleMap;
 
         mMap.getUiSettings().setZoomControlsEnabled(true);
         mMap.getUiSettings().setCompassEnabled(true);
         mMap.getUiSettings().setMyLocationButtonEnabled(true);
+
+        // Add destination marker once on map ready
+        mMap.addMarker(new MarkerOptions()
+                .position(GAMANUP_LOCATION)
+                .title("GamanUp"));
 
         enableMyLocation();
     }
@@ -119,23 +121,21 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
             @Override
             public void onLocationResult(@NonNull LocationResult locationResult) {
 
-                for (Location location : locationResult.getLocations()) {
+                Location location = locationResult.getLastLocation();
+                if (location == null) return;
 
-                    currentLocation = new LatLng(location.getLatitude(), location.getLongitude());
+                currentLocation = new LatLng(location.getLatitude(), location.getLongitude());
 
-                    // Move camera to user location
+                // Set camera position only on the FIRST fix so user can navigate freely
+                if (!initialCameraPositionSet) {
+                    initialCameraPositionSet = true;
                     mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 15f));
+                }
 
-                    // ✅ Add destination marker once
-                    mMap.addMarker(new MarkerOptions()
-                            .position(GAMANUP_LOCATION)
-                            .title("GamanUp"));
-
-                    // ✅ Draw route only once
-                    if (!routeDrawn) {
-                        routeDrawn = true;
-                        getDirectionWithApi(currentLocation, GAMANUP_LOCATION);
-                    }
+                // Fetch route once location is acquired
+                if (!routeDrawn) {
+                    routeDrawn = true;
+                    getDirectionWithApi(currentLocation, GAMANUP_LOCATION);
                 }
             }
         };
@@ -147,42 +147,50 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
 
         service.execute(() -> {
 
-            String key = "AIzaSyA3yHG_OkwnXi2-eQwrufoJiNkFlB1pSRA"; // ⚠️ replace with your key
-
-            String origin = start.latitude + "," + start.longitude;
-            String destination = end.latitude + "," + end.longitude;
+            // Ensure "Directions API" is enabled in Google Cloud Console for this key
+            String key = "AIzaSyA3yHG_OkwnXi2-eQwrufoJiNkFlB1pSRA";
 
             try (GeoApiContext context = new GeoApiContext.Builder().apiKey(key).build()) {
 
                 DirectionsResult result = DirectionsApi.newRequest(context)
                         .mode(TravelMode.DRIVING)
-                        .origin(origin)
-                        .destination(destination)
+                        .origin(new com.google.maps.model.LatLng(start.latitude, start.longitude))
+                        .destination(new com.google.maps.model.LatLng(end.latitude, end.longitude))
                         .await();
 
-                if (result.routes.length > 0) {
+                if (result.routes != null && result.routes.length > 0) {
 
                     String encodedPath = result.routes[0].overviewPolyline.getEncodedPath();
                     List<LatLng> points = PolyUtil.decode(encodedPath);
 
                     runOnUiThread(() -> {
 
-                        // Remove previous polyline if exists
                         if (polyline != null) {
                             polyline.remove();
                         }
 
+                        // Adjust color fallback safely
+                        int polylineColor = ContextCompat.getColor(this, R.color.md_theme_primary);
+
                         PolylineOptions polylineOptions = new PolylineOptions()
                                 .addAll(points)
-                                .width(20)
-                                .color(ContextCompat.getColor(this, R.color.md_theme_primary));
+                                .width(12)
+                                .color(polylineColor);
 
                         polyline = mMap.addPolyline(polylineOptions);
+
+                        // Adjust map camera bounds to display entire route
+                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                        builder.include(start);
+                        builder.include(end);
+                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 100));
                     });
+                } else {
+                    Log.e(TAG, "No routes returned from Directions API.");
                 }
 
-            } catch (ApiException | InterruptedException | IOException e) {
-                e.printStackTrace();
+            } catch (Exception e) {
+                Log.e(TAG, "Directions API Exception: ", e);
             }
         });
     }
@@ -190,7 +198,6 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     @Override
     protected void onPause() {
         super.onPause();
-
         if (fusedLocationClient != null && locationCallback != null) {
             fusedLocationClient.removeLocationUpdates(locationCallback);
         }
@@ -199,11 +206,9 @@ public class MapsActivity extends FragmentActivity implements OnMapReadyCallback
     @Override
     protected void onResume() {
         super.onResume();
-
         if (mMap != null &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
                         == PackageManager.PERMISSION_GRANTED) {
-
             startLocationUpdate();
         }
     }
