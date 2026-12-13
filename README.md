@@ -47,17 +47,14 @@ A user-friendly application designed to provide passengers with a convenient dig
 
 An application that helps bus operators manage their transportation services efficiently.
 
-| Owner Dashboard | Bus Management |
-| :-------------: | :------------: |
-|                 |                |
-
-| Schedule Management | Booking Management |
-| :-----------------: | :----------------: |
-|                     |                    |
-
-| Bus Image Management |
-| :------------------: |
-|                      |
+<table>
+  <tr>
+    <td><img src="screenshots/register.jpeg" width="250" alt="Common register screen"></td>
+    <td><img src="screenshots/owner-dashboard.jpeg" width="250" alt="dashboard"></td>
+    <td><img src="screenshots/owner-narbar.jpeg" width="250" alt="profile nav"></td>
+    <td><img src="screenshots/trip-schedule.jpeg" width="250" alt="trip schedule"></td>
+  </tr>
+</table>
 
 ---
 
