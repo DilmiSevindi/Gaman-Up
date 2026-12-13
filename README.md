@@ -34,17 +34,14 @@ Explore the user interfaces and features of the GamanUp Android applications.
 
 A user-friendly application designed to provide passengers with a convenient digital bus booking experience.
 
-| Home Screen                                                                    | Related Routes                                                                  |
-|<img src="screenshots/home-screen.png" width="250" alt="Passenger Home Screen"> | <img src="screenshots/home-screen.png" width="250" alt="Passenger Home Screen"> |
-|             |              |
-
-| Bus Details | Seat Selection |
-| :---------: | :------------: |
-|             |                |
-
-| Payment Screen | Booking Confirmation |
-| :------------: | :------------------: |
-|                |                      |
+<table>
+  <tr>
+    <img src="screenshots/home-screen.jpeg" width="250" alt="Passenger Home Screen">
+    <img src="screenshots/related-routes.jpeg" width="250" alt="Related Routes">
+    <img src="screenshots/bus.jpeg" width="250" alt="Single product view">
+    <img src="screenshots/location.jpeg" width="250" alt="location">
+  </tr>
+</table>
 
 ### 2. Bus Owner Mobile Application
 
