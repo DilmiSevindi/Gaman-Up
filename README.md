@@ -5,7 +5,7 @@
 <p align="center">   A smart transportation solution featuring two native Android applications designed to simplify passenger travel and empower bus operators. </p>
 
 <p align="center">
-&#x20; <img src="screenshots/system-architecture.png" alt="GamanUp System Architecture" width="100%">
+&#x20; <img src="screenshots/gamanUp-BusPlatform-Architecture.png" alt="GamanUp System Architecture" width="100%">
 </p>
 
 ---
